@@ -1,0 +1,21 @@
+{
+  "name": "sass-ecommerce",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev:api": "PORT=3001 npm run dev --workspace=@sass-ecommerce/api",
+    "dev:admin": "PORT=3002 npm run dev --workspace=@sass-ecommerce/admin",
+    "dev:storefront": "PORT=3003 npm run dev --workspace=@sass-ecommerce/storefront",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:admin\" \"npm run dev:storefront\"",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.3.3"
+  }
+}
