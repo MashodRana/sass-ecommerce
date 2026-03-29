@@ -1,6 +1,7 @@
-import { Injectable, NestMiddleware, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NestMiddleware, NotFoundException } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { PrismaService } from '../../modules/prisma/prisma.service';
+import { TenantStatus } from '../../generated/prisma/client';
 
 @Injectable()
 export class TenantResolverMiddleware implements NestMiddleware {
@@ -29,6 +30,9 @@ export class TenantResolverMiddleware implements NestMiddleware {
             where: { subdomain: tenantHeader },
           });
           if (tenant) {
+            if (tenant.status === TenantStatus.SUSPENDED) {
+              throw new ForbiddenException('Tenant is suspended');
+            }
             (req as any).tenant = tenant;
           }
        }
@@ -43,11 +47,15 @@ export class TenantResolverMiddleware implements NestMiddleware {
         (req as any).isSuperAdminPath = true;
       } else {
         const tenant = await this.prisma.tenant.findUnique({
-          where: { subdomain, isActive: true },
+          where: { subdomain },
         });
 
         if (!tenant) {
-           throw new NotFoundException(`Tenant ${subdomain} not found or inactive`);
+           throw new NotFoundException(`Tenant ${subdomain} not found`);
+        }
+
+        if (tenant.status === TenantStatus.SUSPENDED) {
+          throw new ForbiddenException('Tenant is suspended');
         }
 
         (req as any).tenant = tenant;

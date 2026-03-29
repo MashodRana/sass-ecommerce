@@ -8,6 +8,8 @@ import { LoggerModule } from 'nestjs-pino';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TenantResolverMiddleware } from './common/middleware/tenant-resolver.middleware';
 import { AuthModule } from './modules/auth/auth.module';
+import { SuperModule } from './modules/super/super.module';
+import { PlansModule } from './modules/plans/plans.module';
 
 @Module({
   imports: [
@@ -47,6 +49,8 @@ import { AuthModule } from './modules/auth/auth.module';
     PrismaModule,
     HealthModule,
     AuthModule,
+    SuperModule,
+    PlansModule,
   ],
   controllers: [AppController],
   providers: [AppService],

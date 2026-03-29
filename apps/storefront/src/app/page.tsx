@@ -1,32 +1,50 @@
 'use client';
 
-import { useI18n } from "@/lib/i18n/i18n-context";
+import { useI18n } from '@/lib/i18n/i18n-context';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function Home() {
   const { t, language, setLanguage } = useI18n();
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-24 bg-gray-50 dark:bg-zinc-950">
-      <header className="fixed top-0 w-full flex justify-end p-6 gap-4">
-        <button 
-          onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
-          className="px-4 py-2 bg-indigo-600 text-white rounded-lg shadow-md hover:bg-indigo-700 transition-all font-medium"
-        >
+    <div className="min-h-screen bg-background">
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
+        <Badge variant="secondary">Shadcn Enabled</Badge>
+        <Button variant="outline" onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}>
           {t('language')}: {language.toUpperCase()}
-        </button>
+        </Button>
       </header>
 
-      <main className="text-center">
-        <h1 className="text-5xl font-extrabold text-gray-900 dark:text-white mb-8">
-          {t('welcome')}
-        </h1>
-        <div className="flex gap-4 justify-center">
-          <button className="px-6 py-3 border border-gray-300 rounded-full dark:border-zinc-700 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-900 transition-all">
-            {t('login')}
-          </button>
-          <button className="px-6 py-3 border border-gray-300 rounded-full dark:border-zinc-700 dark:text-white hover:bg-gray-100 dark:hover:bg-zinc-900 transition-all">
-            {t('register')}
-          </button>
+      <main className="mx-auto grid w-full max-w-6xl gap-6 px-6 pb-10 pt-6 md:grid-cols-3">
+        <Card className="md:col-span-2">
+          <CardHeader>
+            <CardTitle className="text-4xl">{t('welcome')}</CardTitle>
+            <CardDescription>Storefront primitives now use shadcn/ui foundations.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex gap-3">
+            <Button>{t('login')}</Button>
+            <Button variant="outline">{t('register')}</Button>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Next Steps</CardTitle>
+            <CardDescription>Use these primitives for products, cart, and checkout pages.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="list-disc space-y-1 pl-4 text-sm text-muted-foreground">
+              <li>Product cards</li>
+              <li>Filter chips</li>
+              <li>Cart drawer</li>
+              <li>Checkout form</li>
+            </ul>
+          </CardContent>
+        </Card>
+        <div className="md:col-span-3">
+          <div className="h-px bg-border" />
         </div>
       </main>
     </div>

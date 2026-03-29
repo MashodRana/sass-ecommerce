@@ -11,10 +11,11 @@ model Tenant {
   id          String   @id @default(uuid())
   name        String
   subdomain   String   @unique
-  isActive    Boolean  @default(true)
+  status      TenantStatus @default(ACTIVE)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   users       User[]
+  subscriptions Subscription[]
 
   @@map("tenants")
 }
@@ -33,8 +34,52 @@ model User {
   @@map("users")
 }
 
+model Plan {
+  id            String   @id @default(uuid())
+  name          String
+  price_monthly Int
+  price_yearly  Int
+  product_limit Int
+  is_active     Boolean  @default(true)
+  deleted_at    DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  subscriptions Subscription[]
+
+  @@index([is_active, deleted_at])
+  @@map("plans")
+}
+
+model Subscription {
+  id         String             @id @default(uuid())
+  tenant_id  String
+  plan_id    String?
+  status     SubscriptionStatus @default(PENDING)
+  starts_at  DateTime?
+  expires_at DateTime?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+  tenant     Tenant             @relation(fields: [tenant_id], references: [id], onDelete: Cascade)
+  plan       Plan?              @relation(fields: [plan_id], references: [id], onDelete: SetNull)
+
+  @@index([tenant_id, status])
+  @@index([plan_id, status])
+  @@map("subscriptions")
+}
+
 enum Role {
-  SUPER_ADMIN
-  TENANT_ADMIN
-  CUSTOMER
+  SUPER_ADMIN @map("super_admin")
+  TENANT_ADMIN @map("tenant_admin")
+  CUSTOMER @map("customer")
+}
+
+enum TenantStatus {
+  ACTIVE @map("active")
+  SUSPENDED @map("suspended")
+}
+
+enum SubscriptionStatus {
+  PENDING @map("pending")
+  ACTIVE @map("active")
+  EXPIRED @map("expired")
 }
