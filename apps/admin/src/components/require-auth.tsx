@@ -1,23 +1,39 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { getAccessToken } from '@/lib/auth';
+import { useEffect, useSyncExternalStore } from 'react';
+import { getAuthSession } from '@/lib/auth';
+import { getBrowserHostContext } from '@/lib/host-context';
 
-export function RequireAuth({ children }: { children: React.ReactNode }) {
+export function RequireAuth({
+  children,
+  expectedRole,
+  loginPath,
+}: {
+  children: React.ReactNode;
+  expectedRole: 'SUPER_ADMIN' | 'TENANT_ADMIN';
+  loginPath: string;
+}) {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
+  const isHydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const session = isHydrated ? getAuthSession() : null;
+  const hostContext = isHydrated ? getBrowserHostContext() : null;
+  const hasAccess =
+    Boolean(session?.accessToken) &&
+    session?.user.role === expectedRole &&
+    (expectedRole !== 'TENANT_ADMIN' || hostContext?.type === 'tenant');
 
   useEffect(() => {
-    const token = getAccessToken();
-    if (!token) {
-      router.replace('/login');
-      return;
+    if (isHydrated && !hasAccess) {
+      router.replace(loginPath);
     }
-    setReady(true);
-  }, [router]);
+  }, [hasAccess, isHydrated, loginPath, router]);
 
-  if (!ready) {
+  if (!isHydrated || !hasAccess) {
     return <div className="p-6 text-sm text-gray-600">Checking auth...</div>;
   }
 

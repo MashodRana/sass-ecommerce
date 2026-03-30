@@ -2,21 +2,35 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { clearAccessToken } from '@/lib/auth';
+import { apiRequest } from '@/lib/api';
+import { clearAuthSession } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
+import { useState } from 'react';
 
 export function SuperNav() {
   const pathname = usePathname();
   const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const links = [
     { href: '/plans', label: 'Plans' },
     { href: '/tenants', label: 'Tenants' },
   ];
 
-  function logout() {
-    clearAccessToken();
-    router.replace('/login');
+  async function logout() {
+    setIsLoggingOut(true);
+    try {
+      await apiRequest('/auth/logout', {
+        method: 'POST',
+        withAuth: true,
+      });
+    } catch {
+      // Ignore logout errors and clear the local session anyway.
+    } finally {
+      clearAuthSession();
+      router.replace('/login');
+      setIsLoggingOut(false);
+    }
   }
 
   return (
@@ -32,8 +46,8 @@ export function SuperNav() {
           </Link>
         ))}
       </div>
-      <Button onClick={logout} variant="outline" size="sm">
-        Logout
+      <Button onClick={logout} variant="outline" size="sm" disabled={isLoggingOut}>
+        {isLoggingOut ? 'Logging out...' : 'Logout'}
       </Button>
     </div>
   );

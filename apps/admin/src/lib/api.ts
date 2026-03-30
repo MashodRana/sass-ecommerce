@@ -1,4 +1,5 @@
 import { getAccessToken } from './auth';
+import { getBrowserHostContext } from './host-context';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001/v1';
 
@@ -18,6 +19,11 @@ export async function apiRequest<T>(path: string, options: ApiOptions = {}): Pro
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     }
+  }
+
+  const hostContext = getBrowserHostContext();
+  if (hostContext.type === 'tenant') {
+    headers['x-tenant-id'] = hostContext.subdomain;
   }
 
   const response = await fetch(`${API_BASE_URL}${path}`, {

@@ -72,6 +72,7 @@ async function main() {
       name: 'Alpha Store',
       subdomain: 'alpha',
       status: 'ACTIVE',
+      setup_completed: false,
     },
   });
 
@@ -81,6 +82,7 @@ async function main() {
       name: 'Zeta Store',
       subdomain: 'zeta',
       status: 'SUSPENDED',
+      setup_completed: false,
     },
   });
 
@@ -90,6 +92,7 @@ async function main() {
       name: 'Beta Store',
       subdomain: 'beta',
       status: 'ACTIVE',
+      setup_completed: true,
     },
   });
 
@@ -100,6 +103,7 @@ async function main() {
         email: 'superadmin@platform.com',
         password: superAdminPassword,
         role: 'SUPER_ADMIN',
+        auth_version: 0,
         tenant_id: null,
       },
       {
@@ -107,6 +111,7 @@ async function main() {
         email: 'alpha-admin@platform.com',
         password: tenantAdminPassword,
         role: 'TENANT_ADMIN',
+        auth_version: 0,
         tenant_id: activeTenant.id,
       },
       {
@@ -114,6 +119,7 @@ async function main() {
         email: 'zeta-admin@platform.com',
         password: tenantAdminPassword,
         role: 'TENANT_ADMIN',
+        auth_version: 0,
         tenant_id: suspendedTenant.id,
       },
       {
@@ -121,6 +127,7 @@ async function main() {
         email: 'beta-admin@platform.com',
         password: tenantAdminPassword,
         role: 'TENANT_ADMIN',
+        auth_version: 0,
         tenant_id: activeNoSubTenant.id,
       },
     ],
@@ -150,9 +157,9 @@ async function main() {
   console.log({
     superAdmin: 'superadmin@platform.com / Admin@123',
     tenantAdmins: [
-      'alpha-admin@platform.com / Tenant@123',
-      'zeta-admin@platform.com / Tenant@123',
-      'beta-admin@platform.com / Tenant@123',
+      'alpha-admin@platform.com / Tenant@123 -> alpha.platform.test',
+      'zeta-admin@platform.com / Tenant@123 -> zeta.platform.test',
+      'beta-admin@platform.com / Tenant@123 -> beta.platform.test',
     ],
     plans: [basicPlan.id, growthPlan.id, legacyPlan.id, deletedPlan.id],
     tenants: [activeTenant.subdomain, suspendedTenant.subdomain, activeNoSubTenant.subdomain],

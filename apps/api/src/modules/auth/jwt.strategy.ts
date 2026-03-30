@@ -20,10 +20,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   async validate(payload: any) {
     const user = await this.prisma.user.findUnique({
       where: { id: payload.sub },
+      include: {
+        tenant: true,
+      },
     });
 
     if (!user) {
       throw new UnauthorizedException();
+    }
+
+    if (user.auth_version !== payload.authVersion) {
+      throw new UnauthorizedException('Token has been invalidated');
     }
 
     return user;

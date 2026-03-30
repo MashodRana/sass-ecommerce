@@ -178,7 +178,7 @@ export default function PlansPage() {
   }
 
   return (
-    <RequireAuth>
+    <RequireAuth expectedRole="SUPER_ADMIN" loginPath="/login">
       <main className="mx-auto max-w-6xl p-6">
         <SuperNav />
 

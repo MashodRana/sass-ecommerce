@@ -16,6 +16,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '../../generated/prisma/client';
 import { CreatePlanDto } from './dto/create-plan.dto';
 import { UpdatePlanDto } from './dto/update-plan.dto';
+import { CreateTenantDto } from './dto/create-tenant.dto';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.SUPER_ADMIN)
@@ -41,6 +42,11 @@ export class SuperController {
   @Delete('plans/:id')
   deletePlan(@Param('id') id: string) {
     return this.superService.deletePlan(id);
+  }
+
+  @Post('tenants')
+  createTenant(@Body() dto: CreateTenantDto) {
+    return this.superService.createTenant(dto);
   }
 
   @Get('tenants')
